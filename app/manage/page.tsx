@@ -26,12 +26,28 @@ type TorqueFormState = {
 const fieldClassName =
   "rounded-md border border-slate-300 bg-white p-2 text-slate-900";
 
+function getFirstSelectableOption(options: readonly string[]) {
+  return options.find(option => option !== "Other") ?? options[0] ?? "";
+}
+
 function getSizeSystem(boltSize: string) {
-  return torqueFieldOptions.metricSizes.includes(
-    boltSize as (typeof torqueFieldOptions.metricSizes)[number]
-  )
-    ? "Metric"
-    : "Imperial";
+  if (
+    torqueFieldOptions.metricSizes.includes(
+      boltSize as (typeof torqueFieldOptions.metricSizes)[number]
+    )
+  ) {
+    return boltSize === "Other" ? "Other" : "Metric";
+  }
+
+  if (
+    torqueFieldOptions.imperialSizes.includes(
+      boltSize as (typeof torqueFieldOptions.imperialSizes)[number]
+    )
+  ) {
+    return boltSize === "Other" ? "Other" : "Imperial";
+  }
+
+  return "Other";
 }
 
 function specToFormState(spec: TorqueSpec): TorqueFormState {
@@ -99,7 +115,9 @@ export default function ManagePage() {
   const sizeOptions =
     activeForm?.sizeSystem === "Metric"
       ? torqueFieldOptions.metricSizes
-      : torqueFieldOptions.imperialSizes;
+      : activeForm?.sizeSystem === "Imperial"
+        ? torqueFieldOptions.imperialSizes
+        : ["Other"];
   const subsystemOptions = getSubsystemOptions(activeForm?.system ?? "");
   const calculatedTorqueFtLb =
     !activeForm || activeForm.torqueNm.trim() === "" || Number.isNaN(Number(activeForm.torqueNm))
@@ -129,12 +147,14 @@ export default function ManagePage() {
         const nextSizeOptions =
           value === "Metric"
             ? torqueFieldOptions.metricSizes
-            : torqueFieldOptions.imperialSizes;
+            : value === "Imperial"
+              ? torqueFieldOptions.imperialSizes
+              : ["Other"];
 
         return {
           ...currentForm,
           sizeSystem: value,
-          boltSize: nextSizeOptions[0],
+          boltSize: getFirstSelectableOption(nextSizeOptions),
         };
       }
 
@@ -144,7 +164,7 @@ export default function ManagePage() {
         return {
           ...currentForm,
           system: value,
-          subsystem: nextSubsystemOptions[0] ?? "",
+          subsystem: getFirstSelectableOption(nextSubsystemOptions),
         };
       }
 

@@ -22,17 +22,28 @@ type TorqueFormState = {
   torqueNm: string;
 };
 
+function getFirstSelectableOption(options: readonly string[]) {
+  return options.find(option => option !== "Other") ?? options[0] ?? "";
+}
+
 function createInitialFormState(): TorqueFormState {
-  const initialSystem = torqueFieldOptions.systems[0];
-  const initialSubsystem = getSubsystemOptions(initialSystem)[0] ?? "";
+  const initialSystem = getFirstSelectableOption(torqueFieldOptions.systems);
+  const initialSubsystem = getFirstSelectableOption(
+    getSubsystemOptions(initialSystem)
+  );
+  const initialSizeSystem = getFirstSelectableOption(torqueFieldOptions.sizeSystems);
+  const initialBoltSize =
+    initialSizeSystem === "Imperial"
+      ? getFirstSelectableOption(torqueFieldOptions.imperialSizes)
+      : getFirstSelectableOption(torqueFieldOptions.metricSizes);
 
   return {
     system: initialSystem,
     subsystem: initialSubsystem,
     component: "",
-    sizeSystem: torqueFieldOptions.sizeSystems[0],
-    boltSize: torqueFieldOptions.metricSizes[0],
-    fastenerType: torqueFieldOptions.fastenerTypes[0],
+    sizeSystem: initialSizeSystem,
+    boltSize: initialBoltSize,
+    fastenerType: getFirstSelectableOption(torqueFieldOptions.fastenerTypes),
     loctite: torqueFieldOptions.loctiteOptions[0],
     notes: "",
     torqueNm: "",
@@ -50,7 +61,9 @@ export default function ImportPage() {
   const sizeOptions =
     form.sizeSystem === "Metric"
       ? torqueFieldOptions.metricSizes
-      : torqueFieldOptions.imperialSizes;
+      : form.sizeSystem === "Imperial"
+        ? torqueFieldOptions.imperialSizes
+        : ["Other"];
   const subsystemOptions = getSubsystemOptions(form.system);
   const calculatedTorqueFtLb =
     form.torqueNm.trim() === "" || Number.isNaN(Number(form.torqueNm))
@@ -66,12 +79,14 @@ export default function ImportPage() {
         const nextSizeOptions =
           value === "Metric"
             ? torqueFieldOptions.metricSizes
-            : torqueFieldOptions.imperialSizes;
+            : value === "Imperial"
+              ? torqueFieldOptions.imperialSizes
+              : ["Other"];
 
         return {
           ...currentForm,
           sizeSystem: value,
-          boltSize: nextSizeOptions[0],
+          boltSize: getFirstSelectableOption(nextSizeOptions),
         };
       }
 
@@ -81,7 +96,7 @@ export default function ImportPage() {
         return {
           ...currentForm,
           system: value,
-          subsystem: nextSubsystemOptions[0] ?? "",
+          subsystem: getFirstSelectableOption(nextSubsystemOptions),
         };
       }
 

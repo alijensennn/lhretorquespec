@@ -61,8 +61,9 @@ export function convertNmToFtLb(torqueNm: number) {
 }
 
 export const torqueFieldOptions = {
-  sizeSystems: ["Metric", "Imperial"],
+  sizeSystems: ["Other", "Metric", "Imperial"],
   systems: [
+    "Other",
     "Aerodynamics",
     "Body",
     "Dynamics",
@@ -70,11 +71,12 @@ export const torqueFieldOptions = {
     "Powertrain",
   ],
   subsystemsBySystem: {
-    Aerodynamics: ["Structures"],
-    Body: ["Ergo", "Frame"],
-    Dynamics: ["Brakes", "Suspension", "Steering", "Unsprung"],
-    Electronics: ["General"],
-    Powertrain: ["Drivetrain", "Battery"],
+    Other: ["Other"],
+    Aerodynamics: ["Other", "Structures"],
+    Body: ["Other", "Ergo", "Frame"],
+    Dynamics: ["Other", "Brakes", "Suspension", "Steering", "Unsprung"],
+    Electronics: ["Other", "General"],
+    Powertrain: ["Other", "Drivetrain", "Battery"],
   },
   components: [
     "Upper Control Arm Bolt",
@@ -88,18 +90,51 @@ export const torqueFieldOptions = {
     "Tie Rod End Nut",
     "Wheel Stud",
   ],
-  metricSizes: ["M4", "M5", "M6", "M8", "M10", "M12", "M14", "M16"],
+  metricSizes: [
+    "Other",
+    "M2",
+    "M2.5",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "M7",
+    "M8",
+    "M10",
+    "M12",
+    "M14",
+    "M16",
+    "M18",
+    "M20",
+    "M22",
+    "M24",
+  ],
   imperialSizes: [
+    "Other",
+    "#4-40",
+    "#6-32",
+    "#8-32",
     "#10-24",
+    "#10-32",
     "1/4-20",
+    "1/4-28",
     "5/16-18",
+    "5/16-24",
     "3/8-16",
+    "3/8-24",
     "7/16-14",
+    "7/16-20",
     "1/2-13",
+    "1/2-20",
     "9/16-12",
+    "9/16-18",
     "5/8-11",
+    "5/8-18",
+    "3/4-10",
+    "3/4-16",
   ],
   fastenerTypes: [
+    "Other",
     "Hex Flange",
     "Hex Head",
     "Torx",
@@ -121,6 +156,6 @@ export function getSubsystemOptions(system: string) {
   return (
     torqueFieldOptions.subsystemsBySystem[
       system as keyof typeof torqueFieldOptions.subsystemsBySystem
-    ] ?? []
+    ] ?? ["Other"]
   );
 }
